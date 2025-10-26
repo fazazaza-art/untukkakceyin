@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ucapan Semangat — Ceria</title>
+  <style>
+    :root{
+      --bg1:#FFD166; --bg2:#EF476F; --bg3:#06D6A0; --text:#ffffff;
+      --mobile-font: clamp(18px, 4vw, 28px);
+    }
+    html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial}
+    .stage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:linear-gradient(135deg,var(--bg1),var(--bg2));transition:background 0.9s ease}
+    .card{width:100%;max-width:900px;text-align:center;color:var(--text);position:relative;padding:28px;border-radius:20px}
+
+    .message{font-weight:800;line-height:1.02;font-size:var(--mobile-font);text-shadow:0 6px 30px rgba(0,0,0,0.15);}
+    .message.enter{animation:msgIn .75s cubic-bezier(.16,.84,.48,1) forwards}
+    .message.exit{animation:msgOut .55s ease forwards}
+
+    @keyframes msgIn{
+      from{opacity:0;transform:translateY(30px) scale(.8) rotate(-8deg)}
+      to{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+    }
+    @keyframes msgOut{
+      from{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+      to{opacity:0;transform:translateY(-40px) scale(.6) rotate(12deg)}
+    }
+
+    /* icons */
+    .icon{margin-top:18px;opacity:.95}
+
+    /* final celebration container */
+    .final-box{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:14px}
+    .final-badge{background:rgba(255,255,255,0.12);backdrop-filter:blur(6px);padding:12px 18px;border-radius:16px;font-weight:700}
+
+    /* container for floating images */
+    .float-area{position:absolute;inset:0;pointer-events:none;overflow:visible}
+    .float-img{position:absolute;width:96px;height:96px;border-radius:999px;object-fit:cover;border:6px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,0.18)}
+
+    /* base keyframes that use CSS vars for per-element randomness */
+    @keyframes floatRandom{
+      0%{transform:translate(var(--x0), var(--y0)) rotate(var(--r0)) scale(var(--s0))}
+      25%{transform:translate(var(--x1), var(--y1)) rotate(var(--r1)) scale(var(--s1))}
+      50%{transform:translate(var(--x2), var(--y2)) rotate(var(--r2)) scale(var(--s2))}
+      75%{transform:translate(var(--x3), var(--y3)) rotate(var(--r3)) scale(var(--s3))}
+      100%{transform:translate(var(--x0), var(--y0)) rotate(var(--r0)) scale(var(--s0))}
+    }
+
+    /* small responsive tweaks */
+    @media (max-width:640px){
+      .float-img{width:72px;height:72px;border-width:4px}
+      .final-badge{font-size:14px}
+    }
+
+    /* footer animated dots (confetti-like) */
+    .confetti-dots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+    .dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.9);opacity:0.9;animation:dotPop 1.4s infinite ease-in-out}
+    .dot:nth-child(2){animation-delay:.14s}
+    .dot:nth-child(3){animation-delay:.28s}
+    .dot:nth-child(4){animation-delay:.42s}
+    .dot:nth-child(5){animation-delay:.56s}
+    @keyframes dotPop{0%{transform:translateY(0) scale(.8);opacity:.8}50%{transform:translateY(-14px) scale(1.3);opacity:1}100%{transform:translateY(0) scale(.9);opacity:.85}}
+
+  </style>
+</head>
+<body>
+  <div id="stage" class="stage">
+    <div class="card" role="main" aria-live="polite">
+      <div id="message" class="message">...</div>
+      <div id="icon" class="icon" aria-hidden="true"> </div>
+
+      <div id="final" class="final-box" style="display:none">
+        <div class="final-badge">Ayo nanti mabar lagi kalo udah ga pusing hehehehe😅🥳</div>
+        <div class="confetti-dots" aria-hidden="true">
+          <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+      </div>
+
+      <div id="floatArea" class="float-area" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <script>
+    // Data
+    const messages = [
+      'HIII KAKK! ⚡',
+      'Mood kamu lagi jelek yaa akhir akhir ini??? 🤔🤔',
+      'Sedihnya jangan lama lama dongg 🥲🥹',
+      'Kalo ada omongan orang yang bikin kamu ga enak, jangan didenger yaa😊😁🤫',
+      'Semangatt terus kakkk, kalo ada masalah jangan lupa cerita yhh🔥😉'
+    ];
+
+    const icons = ['☀️','✨','⭐'];
+    const colors = ['linear-gradient(135deg,#FFD166,#EF476F)','linear-gradient(135deg,#4FD1C5,#38B2AC)','linear-gradient(135deg,#FF9AA2,#FFB347)','linear-gradient(135deg,#7F7FD5,#86A8E7)','linear-gradient(135deg,#9AE6B4,#68D391)'];
+
+    const msgEl = document.getElementById('message');
+    const iconEl = document.getElementById('icon');
+    const finalEl = document.getElementById('final');
+    const floatArea = document.getElementById('floatArea');
+    const stage = document.getElementById('stage');
+
+    let idx = 0;
+
+    function showMessage(i){
+      // change background color
+      stage.style.background = colors[i % colors.length];
+
+      // animate out old
+      msgEl.classList.remove('enter');
+      msgEl.classList.add('exit');
+      setTimeout(()=>{
+        msgEl.classList.remove('exit');
+        msgEl.textContent = messages[i];
+        msgEl.classList.add('enter');
+        iconEl.textContent = icons[i % icons.length];
+      }, 450);
+    }
+
+    function startSequence(){
+      showMessage(0);
+      let interval = setInterval(()=>{
+        idx++;
+        if(idx < messages.length){
+          showMessage(idx);
+        } else {
+          clearInterval(interval);
+          // show final
+          showFinal();
+        }
+      }, 2800);
+    }
+
+    function showFinal(){
+      // reveal final area
+      finalEl.style.display = 'flex';
+      // create floating images (3) using local files
+      const srcs = ['images/foto1.png','images/foto2.png','images/foto3.png'];
+      srcs.forEach((src,i)=>{
+        const img = document.createElement('img');
+        img.src = src;
+        img.className = 'float-img';
+        // start roughly centered
+        img.style.top = (40 + i*4) + '%';
+        img.style.left = (40 + i*12) + '%';
+
+        // set random CSS vars for keyframes
+        setRandomVars(img);
+
+        // randomize duration and delay
+        const dur = (3.5 + Math.random()*2.5).toFixed(2) + 's';
+        const delay = (i * 0.12) + 's';
+        img.style.animation = `floatRandom ${dur} ease-in-out ${delay} infinite`;
+
+        floatArea.appendChild(img);
+      });
+
+      // make images slightly pop in
+      document.querySelectorAll('.float-img').forEach((el, i)=>{
+        el.animate([
+          {opacity:0, transform:'scale(0.2) translateY(0) rotate(0)'},
+          {opacity:1, transform:'scale(1) translateY(0) rotate(0)'}
+        ],{duration:500 + i*120, easing:'cubic-bezier(.2,.9,.3,1)'})
+      });
+    }
+
+    function setRandomVars(el){
+      // generate random translate offsets and rotations and scales
+      const rand = ()=> Math.floor(Math.random()*220 - 110) + 'px';
+      const rrand = ()=> Math.floor(Math.random()*60 - 30) + 'deg';
+      const s = ()=> (0.8 + Math.random()*0.8).toFixed(2);
+
+      el.style.setProperty('--x0','0px');
+      el.style.setProperty('--y0','0px');
+      el.style.setProperty('--r0','0deg');
+      el.style.setProperty('--s0','1');
+
+      el.style.setProperty('--x1', rand());
+      el.style.setProperty('--y1', rand());
+      el.style.setProperty('--r1', rrand());
+      el.style.setProperty('--s1', s());
+
+      el.style.setProperty('--x2', rand());
+      el.style.setProperty('--y2', rand());
+      el.style.setProperty('--r2', rrand());
+      el.style.setProperty('--s2', s());
+
+      el.style.setProperty('--x3', rand());
+      el.style.setProperty('--y3', rand());
+      el.style.setProperty('--r3', rrand());
+      el.style.setProperty('--s3', s());
+    }
+
+    // Make sure images get new random paths occasionally to avoid monotony
+    function refreshRandomPaths(){
+      document.querySelectorAll('.float-img').forEach(el=>setRandomVars(el));
+    }
+    // refresh every 5 seconds
+    setInterval(()=>{
+      if(document.querySelectorAll('.float-img').length) refreshRandomPaths();
+    },5000);
+
+    // start
+    window.addEventListener('load',()=>{ startSequence(); });
+  </script>
+</body>
+</html>
